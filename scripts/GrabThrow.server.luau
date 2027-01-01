@@ -14,6 +14,36 @@ local THROW_FORCE = 80
 
 local lastGrab = {}
 
+local function releaseAll(player)
+	for _, part in workspace:GetChildren() do
+		if part:GetAttribute("HeldBy") == player.UserId then
+			part:SetAttribute("HeldBy", nil)
+			part.CanCollide = true
+		end
+	end
+end
+
+local function onCharacterRemoving(player)
+	releaseAll(player)
+end
+
+Players.PlayerAdded:Connect(function(player)
+	player.CharacterRemoving:Connect(function()
+		onCharacterRemoving(player)
+	end)
+end)
+
+for _, player in Players:GetPlayers() do
+	player.CharacterRemoving:Connect(function()
+		onCharacterRemoving(player)
+	end)
+end
+
+Players.PlayerRemoving:Connect(function(player)
+	releaseAll(player)
+	lastGrab[player] = nil
+end)
+
 grabEvent.OnServerEvent:Connect(function(player, action, target)
 	local character = player.Character
 	if not character then return end
@@ -21,6 +51,9 @@ grabEvent.OnServerEvent:Connect(function(player, action, target)
 	if not root then return end
 
 	if action == "Grab" and typeof(target) == "Instance" and target:IsA("BasePart") and not target.Anchored then
+		if target.Name ~= "SlopPiece" or not target:IsDescendantOf(workspace) then return end
+		if target:GetAttribute("HeldBy") ~= nil then return end
+
 		local now = tick()
 		if lastGrab[player] and now - lastGrab[player] < COOLDOWN then return end
 
