@@ -19,5 +19,11 @@ Ship a polished, fun-to-watch MVP by early February 2026 using Roblox Studio + M
 - `scripts/` — Starter Luau (grab/throw, spawner, scoring)
 - `assets/` — Placeholder for free Toolbox / generated models (mostly live in Studio)
 
+## Grab/Throw Tool setup
+1. Add a **Tool** named `SlopGrabber` to `StarterPack`.
+2. Set the Tool's `RequiresHandle` property to `false`.
+3. Put `scripts/GrabThrowTool.client.luau` (a LocalScript) inside the Tool.
+4. Play in Studio: click a `SlopPiece` to grab it, click again to throw it.
+
 ## Status
 Active development. Target public release: February 2026.
