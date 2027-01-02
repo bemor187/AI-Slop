@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  luau-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Luau compiler
+        run: |
+          curl -fsSL -o luau-ubuntu.zip https://github.com/luau-lang/luau/releases/download/0.751/luau-ubuntu.zip
+          unzip -q luau-ubuntu.zip -d luau
+          chmod +x luau/*
+      - name: Syntax-check Luau scripts
+        run: |
+          shopt -s nullglob
+          files=(scripts/*.luau)
+          ./luau/luau-compile --null "${files[@]}"
